@@ -110,7 +110,7 @@ This means that the searcher did not have to search feasible skill sets on these
 
 #### Armorset qurious crafting workflow
 
-Now let’s go back to the search result with **"Skill sets to craft"** label. If you want to craft and build your armorset following this strategy, first **click the "Apply" button on the right of this row**, which takes you back to the main UI. Now, you can see an armor with "Craft one among" followed by a sequence of skills, each of which is clickable:
+Now let's go back to the search result with **"Skill sets to craft"** label. If you want to craft and build your armorset following this strategy, first **click the "Apply" button on the right of this row**, which takes you back to the main UI. Now, you can see an armor with "Craft one among" followed by a sequence of skills, each of which is clickable:
 
 ![](https://gamecat.fun/s/en_q10.png)
 
@@ -146,7 +146,7 @@ Repeat this process until you go through all armors that need crafting. Now the 
 
 #### Common questions
 
-If you don’t see the armor you just augmented appearing in the search results, possible reasons are:
+If you don't see the armor you just augmented appearing in the search results, possible reasons are:
 
 - You have a slot augment, but this is useless for the build. You will need to continue augmenting that armor;
 - Armorset build solutions with lower grindicity still exist even though other armors have been locked. You can see if solutions with higher grindicity contain the armor you just augmented.
@@ -154,4 +154,58 @@ If you don’t see the armor you just augmented appearing in the search results,
 
 ## Augment probabilities
 
-English version coming soon.
+The mechanism of qurious augments has been researched quite thoroughly. You can refer to the following post:
+
+- https://www.reddit.com/r/MonsterHunterMeta/comments/wmeth5/dtlnor_has_datamined_the_armour_augment_tables/qurious_armor_augments_datamine_is_available/ (English)
+- https://bbs.nga.cn/read.php?tid=33109101 (Chinese)
+
+Many thanks to [@yohasakura (NGA)](https://bbs.nga.cn/nuke.php?func=ucp&uid=51032), [@dtlnor (bilibili)](https://space.bilibili.com/1887638), [@少年A (bilibili)](https://space.bilibili.com/359203633) and other people who have made outstanding contributions to the research of qurious augments.
+
+According to the mechanism described in the post from NGA, the simulation program can be written very simply (see [qurious_entry_monte_carlo.py](https://github.com/applepi-icpc/qurious-filling-introduction/blob/master/qurious_entry_monte_carlo) in this repo), using the Monte Carlo method to estimate the probability of different armors to produce different entries.
+
+The program defines two parameters at the beginning:
+
+```python
+N_MONTE_CARLO_LOOP = 100000000
+FLAG_CONSIDER_DROP_SKILL = True
+```
+
+`N_MONTE_CARLO_LOOP` indicates the number of simulations for each type of armors; `FLAG_CONSIDER_DROP_SKILL` indicates whether to consider discarding skills. The specific meaning will be described in detail later.
+
+When you actually run this program, you can get the following results (due to the nature of the Monte Carlo method, the results of multiple runs will be slightly different; the brackets are the actual number of times this situation occurs in 100 million attempts):
+
+|   COST | SKILL_1               | SKILL_2               | SKILL_3               | SKILL_4               | SKILL_5              | DECO_1                 | DECO_2               | DECO_3              | DECO_4+           |
+|--------|-----------------------|-----------------------|-----------------------|-----------------------|----------------------|------------------------|----------------------|---------------------|-------------------|
+|     20 | 1.243759 % (39800295) | 0.866782 % (22536338) | 0.999733 % (17995196) | 0.802992 % (10438893) | 0.340077 % (4080920) | 13.707644 % (13707644) | 2.684949 % (2684949) | 0.270781 % (270781) | 0.007089 % (7089) |
+|     18 | 1.231882 % (39420214) | 0.835835 % (21731710) | 0.795538 % (14319681) | 0.752421 % (9781476)  | 0.309123 % (3709474) | 12.708012 % (12708012) | 2.042646 % (2042646) | 0.142092 % (142092) | 0.002445 % (2445) |
+|     16 | 1.223912 % (39165186) | 0.820242 % (21326282) | 0.757684 % (13638315) | 0.538347 % (6998508)  | 0.185999 % (2231990) | 11.908158 % (11908158) | 1.544080 % (1544080) | 0.066493 % (66493)  | 0.000434 % (434)  |
+|     14 | 1.207911 % (38653154) | 0.789042 % (20515091) | 0.552670 % (9948057)  | 0.501520 % (6519758)  | 0.122849 % (1474187) | 10.680341 % (10680341) | 1.081348 % (1081348) | 0.036630 % (36630)  | 0.000121 % (121)  |
+|     12 | 1.144973 % (36639142) | 0.640541 % (16654068) | 0.522543 % (9405782)  | 0.218713 % (2843272)  | 0.060634 % (727612)  | 9.339404 % (9339404)   | 0.729047 % (729047)  | 0.020064 % (20064)  | 0.000095 % (95)   |
+|     10 | 1.102174 % (35269581) | 0.620932 % (16144226) | 0.331125 % (5960250)  | 0.201669 % (2621692)  | 0.003356 % (40276)   | 8.434648 % (8434648)   | 0.486686 % (486686)  | 0.009975 % (9975)   | 0.000054 % (54)   |
+
+Note that:
+
+- The `COST` column represents the initial budget of the armor. You can [click here](https://docs.google.com/spreadsheets/d/1FFYv2em4LErylP6_dlzZ7Zt3h76UluzU3f1dpZCeP8w/edit#gid=0) to check the correspondence between the armor and the initial budget (**Note**: currently, Ibushi and Narwa armors are not considered);
+
+- The `SKILL_n` column indicates the probability of obtaining the entry **"a certain type-n skill level +1"** after qurious crafting the armor once. Among them, skills 1, 2, 3, 4, and 5 correspond to [here](https://docs.google.com/spreadsheets/d/1FFYv2em4LErylP6_dlzZ7Zt3h76UluzU3f1dpZCeP8w/edit#gid=2112806968) The COST described is 3, 6, 9, 12, 15 skills;
+
+- The `DECO_n` column indicates the probability of obtaining the entry **"slot +n"** after the armor is qurious crafted once;
+
+There are three things worth noting here:
+
+- When calculating the above table, `CONSIDER_DROP_SKILL` is set to `True`, which means that **as long as the entry "skill level -1" is obtained, the armor will be regarded as useless** and will not be counted. In practice, armor with the entry "skill level -1" does not necessarily lose effective skills, so the actual probability will be slightly higher than this table. However, even if the armor with the entry "skill level -1" is also included in the calculation, the increase in the probability is not obvious (for example, the probability of getting the entry "slot +1" for the armor with the initial cost of 20 has increased from the current 13.7% to about 18.0%). In future research, we will try to come up with a method to correct this part of the probability according to fit and armor.
+
+- The probability of "a certain type-n skill level +1" refers to the probability of obtaining a specific skill, not the probability of obtaining any one of the skills. In the calculation, we assume that the skills are randomly selected in the table of the corresponding class.
+
+- In the above table, the two events of "a certain type-n skill level +1" and "slot +n" are not independent. Therefore, multiplying the two probabilities to estimate the probability of the two events occurring at the same time may introduce errors.
+
+In the actual searcher, we use the following probability table:
+
+|   COST | SKILL_1   | SKILL_2   | SKILL_3   | SKILL_4   | SKILL_5   | DECO_1   | DECO_2   | DECO_3   |
+|--------|-----------|-----------|-----------|-----------|-----------|----------|----------|----------|
+|     20 | 1.243 %    | 0.867 %    | 1.000 %    | 0.803 %    | 0.340 %    | 13.708 %  | 2.685 %   | 0.271 %   |
+|     18 | 1.232 %    | 0.836 %    | 0.796 %    | 0.752 %    | 0.309 %    | 12.708 %  | 2.043 %   | 0.142 %   |
+|     16 | 1.224 %    | 0.820 %    | 0.758 %    | 0.538 %    | 0.186 %    | 11.908 %  | 1.544 %   | 0.066 %   |
+|     14 | 1.208 %    | 0.789 %    | 0.553 %    | 0.502 %    | 0.123 %    | 10.680 %  | 1.081 %   | 0.037 %   |
+|     12 | 1.145 %    | 0.641 %    | 0.523 %    | 0.219 %    | 0.061 %    | 9.339 %   | 0.729 %   | 0.020 %   |
+|     10 | 1.102 %    | 0.621 %    | 0.331 %    | 0.202 %    | 0.003 %   | 8.435 %   | 0.487 %   | 0.010 %   |
