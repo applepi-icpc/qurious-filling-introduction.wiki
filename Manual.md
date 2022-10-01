@@ -187,7 +187,7 @@ Note that:
 
 - The `COST` column represents the initial budget of the armor. You can [click here](https://docs.google.com/spreadsheets/d/1FFYv2em4LErylP6_dlzZ7Zt3h76UluzU3f1dpZCeP8w/edit#gid=0) to check the correspondence between the armor and the initial budget (**Note**: currently, Ibushi and Narwa armors are not considered);
 
-- The `SKILL_n` column indicates the probability of obtaining the entry **"a certain type-n skill level +1"** after qurious crafting the armor once. Among them, skills 1, 2, 3, 4, and 5 correspond to [here](https://docs.google.com/spreadsheets/d/1FFYv2em4LErylP6_dlzZ7Zt3h76UluzU3f1dpZCeP8w/edit#gid=2112806968) The COST described is 3, 6, 9, 12, 15 skills;
+- The `SKILL_n` column indicates the probability of obtaining the entry **"a certain type-n skill level +1"** after qurious crafting the armor once. Skill types 1, 2, 3, 4, and 5 are correspond to skills in [this document](https://docs.google.com/spreadsheets/d/1FFYv2em4LErylP6_dlzZ7Zt3h76UluzU3f1dpZCeP8w/edit#gid=2112806968) with cost 3, 6, 9, 12, 15;
 
 - The `DECO_n` column indicates the probability of obtaining the entry **"slot +n"** after the armor is qurious crafted once;
 
