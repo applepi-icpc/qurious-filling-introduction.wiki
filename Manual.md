@@ -161,7 +161,7 @@ The mechanism of qurious augments has been researched quite thoroughly. You can 
 
 Many thanks to [@yohasakura (NGA)](https://bbs.nga.cn/nuke.php?func=ucp&uid=51032), [@dtlnor (bilibili)](https://space.bilibili.com/1887638), [@少年A (bilibili)](https://space.bilibili.com/359203633) and other people who have made outstanding contributions to the research of qurious augments.
 
-According to the mechanism described in the post from NGA, the simulation program can be written very simply (see [qurious_entry_monte_carlo.py](https://github.com/applepi-icpc/qurious-filling-introduction/blob/master/qurious_entry_monte_carlo) in this repo), using the Monte Carlo method to estimate the probability of different armors to produce different entries.
+According to the mechanism described in the post from NGA, the simulation program can be written very simply (see [qurious_entry_monte_carlo.py](https://github.com/applepi-icpc/qurious-filling-introduction/blob/master/qurious_entry_monte_carlo.py) in this repo), using the Monte Carlo method to estimate the probability of different armors to produce different entries.
 
 The program defines two parameters at the beginning:
 
